@@ -1,0 +1,11 @@
+{
+  "name": "Nuvex Player",
+  "short_name": "Nuvex",
+  "description": "IPTV & Media Center",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070b14",
+  "theme_color": "#0284c7"
+}

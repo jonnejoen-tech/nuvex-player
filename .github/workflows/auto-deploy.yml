@@ -1,0 +1,27 @@
+name: Nuvex Player Otomatik Surum & Web Yayini
+
+on:
+  push:
+    branches: [ "main" ]
+    tags: [ "v*" ]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  deploy-web:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu Cek
+        uses: actions/checkout@v4
+      - name: GitHub Pages Ayarla
+        uses: actions/configure-pages@v5
+      - name: Web Dosyalarini Yukle
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+      - name: Canli Web Sitesini Yayinla
+        id: deployment
+        uses: actions/deploy-pages@v4

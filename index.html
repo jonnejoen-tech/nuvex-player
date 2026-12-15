@@ -43,6 +43,22 @@
   .modal { display:none; position:fixed; inset:0; background:rgba(3,7,18,0.88); z-index:99; align-items:center; justify-content:center; }
   .modal-card { background:#0f172a; border:1px solid #334155; border-radius:16px; padding:20px; width:440px; }
 </style>
+<style id="nuvex-layout-fix">
+  html, body, #root, #app {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    overflow-x: hidden !important;
+  }
+  main, .main-container, .app-container, .content-wrapper, [class*="container"], [class*="layout"], [class*="grid"] {
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+  video {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+</style>
 </head>
 <body>
 <div class="modal" id="updateModal">
@@ -431,4 +447,5 @@ async function startUpdateInstall() { if (!pendingUpdateUrl) return; document.ge
 <script src="/patch.js"></script>
 </body>
 </html>
+
 

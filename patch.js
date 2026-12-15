@@ -281,3 +281,51 @@ window.addEventListener("DOMContentLoaded", () => {
     }
   }, 350);
 })();
+
+(function() {
+  const extraPairs = [
+    ["Kayıtlı IPTV Listeleri", "Saved IPTV Playlists"],
+    ["Yazılım Güncelleme (v1.0.0)", "Software Update (v1.0.0)"],
+    ["Yazılım Güncelleme (V1.0.0)", "Software Update (V1.0.0)"],
+    ["Kayıt (DVR) Ayarları", "Recording (DVR) Settings"],
+    ["Oynatıcı & Gizlilik", "Player & Privacy"],
+    ["Xtream Codes Giriş", "Xtream Codes Login"],
+    ["M3U URL Bağlantısı", "M3U URL Link"],
+    ["Yerel M3U Dosyası", "Local M3U File"],
+    ["Sunucu Adresi (Host)", "Server Address (Host)"],
+    ["Kullanıcı Adı", "Username"],
+    ["Şifre", "Password"],
+    ["M3U / M3U8 Bağlantı Adresi", "M3U / M3U8 Stream URL"],
+    ["Dosya Seç", "Choose File"]
+  ];
+
+  setInterval(() => {
+    const langBtn = Array.from(document.querySelectorAll("button")).find(b => {
+      const t = b.textContent.trim();
+      return t.endsWith("EN") || t.endsWith("TR");
+    });
+    if (!langBtn) return;
+    const toEn = langBtn.textContent.trim().endsWith("EN");
+    const pairs = toEn ? extraPairs : extraPairs.map(([tr, en]) => [en, tr]);
+
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    let node;
+    while ((node = walker.nextNode())) {
+      let val = node.nodeValue;
+      for (const [src, dst] of pairs) {
+        if (val.toLowerCase().includes(src.toLowerCase())) {
+          val = val.replace(new RegExp(src.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), dst);
+        }
+      }
+      if (val !== node.nodeValue) node.nodeValue = val;
+    }
+
+    document.querySelectorAll("option").forEach(opt => {
+      for (const [src, dst] of pairs) {
+        if (opt.textContent.toLowerCase().includes(src.toLowerCase())) {
+          opt.textContent = opt.textContent.replace(new RegExp(src.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), dst);
+        }
+      }
+    });
+  }, 400);
+})();

@@ -51,3 +51,52 @@ window.addEventListener("DOMContentLoaded", () => {
     }
   }, 600);
 });
+
+window.addEventListener("DOMContentLoaded", () => {
+  const dictTrToEn = {
+    "Canlı TV": "Live TV",
+    "Filmler": "Movies",
+    "Diziler": "Series",
+    "Favoriler": "Favorites",
+    "Son İzlenenler": "Recent",
+    "Liste Yok": "No Playlist",
+    "+ Liste Ekle": "+ Add Playlist",
+    "KATEGORİLER": "CATEGORIES",
+    "Yayın seçilmedi": "No stream selected",
+    "Kaydet": "Record",
+    "Tam Ekran": "Fullscreen",
+    "Tümü (0)": "All (0)",
+    "İçerik bulunamadı": "No content found"
+  };
+
+  const dictEnToTr = Object.fromEntries(Object.entries(dictTrToEn).map(([k, v]) => [v, k]));
+
+  function applyLanguage(isEnglish) {
+    const map = isEnglish ? dictTrToEn : dictEnToTr;
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    let node;
+    while ((node = walker.nextNode())) {
+      const trimmed = node.nodeValue.trim();
+      if (map[trimmed]) {
+        node.nodeValue = node.nodeValue.replace(trimmed, map[trimmed]);
+      }
+    }
+
+    document.querySelectorAll("input[placeholder]").forEach(inp => {
+      if (isEnglish && inp.placeholder === "Kanal veya film ara...") inp.placeholder = "Search channel or movie...";
+      else if (!isEnglish && inp.placeholder === "Search channel or movie...") inp.placeholder = "Kanal veya film ara...";
+    });
+  }
+
+  // Sağ üstteki dil butonunu (TR/EN) izle ve sayfadaki tüm metinleri senkronize et
+  setInterval(() => {
+    const langBtn = Array.from(document.querySelectorAll("button")).find(b => b.textContent.trim().endsWith("EN") || b.textContent.trim().endsWith("TR"));
+    if (langBtn) {
+      const isEnglish = langBtn.textContent.trim().endsWith("EN");
+      if (window._lastLangState !== isEnglish) {
+        window._lastLangState = isEnglish;
+        applyLanguage(isEnglish);
+      }
+    }
+  }, 300);
+});

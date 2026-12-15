@@ -1,5 +1,5 @@
 ﻿window.addEventListener('DOMContentLoaded', () => {
-  // 1. Önceki kopya buton çubuğunu kaldır (orijinal butonlar zaten üstte göründü)
+  // 1. Önceki kopya buton çubuğunu kaldır
   const oldBar = document.getElementById('nuvex-quick-bar');
   if (oldBar) oldBar.remove();
 
@@ -18,7 +18,23 @@
     }
   }
 
-  // 3. Web sürümünde gereksiz olan "Yeni Sürüm Mevcut!" penceresini gizle
+  // 3. Video oynatıcı sütununu sayfanın sağ tarafını tamamen dolduracak şekilde genişlet
+  const videoEl = document.querySelector('video');
+  if (videoEl) {
+    let container = videoEl.parentElement;
+    // Video kapsayıcısını ve onun ana sütun kapsayıcısını bulup tam genişliğe yay
+    for (let i = 0; i < 4; i++) {
+      if (!container || container === document.body) break;
+      container.style.flex = '1';
+      container.style.width = '100%';
+      container.style.maxWidth = 'none';
+      container = container.parentElement;
+    }
+    videoEl.style.width = '100%';
+    videoEl.style.height = '100%';
+  }
+
+  // 4. Web sürümünde gereksiz olan "Yeni Sürüm Mevcut!" penceresini gizle
   const updateModal = Array.from(document.querySelectorAll('div')).find(el => el.textContent.includes('Yeni Sürüm Mevcut!') && el.querySelector('button'));
   if (updateModal) {
     updateModal.style.display = 'none';
@@ -27,7 +43,7 @@
     }
   }
 
-  // 4. HTTP yayınları otomatik Vercel Proxy üzerinden geçir
+  // 5. HTTP yayınları otomatik Vercel Proxy üzerinden geçir
   const origFetch = window.fetch;
   window.fetch = function(input, init) {
     if (typeof input === 'string' && input.startsWith('http://')) {

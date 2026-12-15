@@ -1,11 +1,18 @@
-{
-  "name": "Nuvex Player",
-  "short_name": "Nuvex",
-  "description": "IPTV & Media Center",
-  "start_url": "./index.html",
-  "scope": "./",
+﻿{
+  "name": "Nuvex Player - IPTV",
+  "short_name": "Nuvex Player",
+  "description": "Modern Web & Masaüstü IPTV Oynatıcı",
+  "start_url": "/",
   "display": "standalone",
+  "background_color": "#060913",
+  "theme_color": "#0f172a",
   "orientation": "any",
-  "background_color": "#070b14",
-  "theme_color": "#0284c7"
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }

@@ -45,6 +45,19 @@
 </style>
 <style>html,body,.layout{width:100%!important;max-width:100%!important}.layout{display:grid!important;grid-template-columns:220px 300px 1fr!important}video{width:100%!important}header,nav,.topbar{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;gap:10px!important}#profSel{display:inline-block!important;min-width:150px!important;background:#1e293b!important;color:#fff!important;padding:5px 8px!important;border-radius:6px!important;border:1px solid #334155!important}button{visibility:visible!important;opacity:1!important}</style>
 <style id="nuvex-3d-theme">body{background:radial-gradient(circle at 20% 15%,rgba(37,99,235,0.22),transparent 45%),radial-gradient(circle at 80% 80%,rgba(16,185,129,0.16),transparent 45%),#060913!important}header,nav,.topbar,.sidebar,#nv-top-tools{background:rgba(15,23,42,0.72)!important;backdrop-filter:blur(16px)!important;border:1px solid rgba(255,255,255,0.1)!important;box-shadow:0 12px 32px rgba(0,0,0,0.6),inset 0 1px 0 rgba(255,255,255,0.1)!important}video{border-radius:14px!important;box-shadow:0 20px 50px rgba(0,0,0,0.8),0 0 45px rgba(37,99,235,0.28)!important;border:1px solid rgba(255,255,255,0.14)!important}#nv-top-tools{top:8px!important;padding:5px 12px!important;border-radius:12px!important;gap:10px!important}#nv-top-tools button{display:inline-flex!important;align-items:center!important;height:30px!important;padding:0 12px!important;white-space:nowrap!important;border-radius:8px!important}</style>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+  </script>
 </head>
 <body>
 <div class="modal" id="updateModal">
@@ -432,6 +445,7 @@ async function startUpdateInstall() { if (!pendingUpdateUrl) return; document.ge
 </script>
 </body>
 </html>
+
 
 
 

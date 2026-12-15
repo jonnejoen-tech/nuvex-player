@@ -100,3 +100,95 @@ window.addEventListener("DOMContentLoaded", () => {
     }
   }, 300);
 });
+
+(function() {
+  const trToEn = [
+    ["Canlı TV", "Live TV"],
+    ["Filmler", "Movies"],
+    ["Diziler", "Series"],
+    ["Favoriler", "Favorites"],
+    ["Son İzlenenler", "Recent"],
+    ["Liste Yok", "No Playlist"],
+    ["+ Liste Ekle", "+ Add Playlist"],
+    ["KATEGORİLER", "CATEGORIES"],
+    ["Yayın seçilmedi", "No stream selected"],
+    ["Kaydet", "Record"],
+    ["Tam Ekran", "Fullscreen"],
+    ["Tümü", "All"],
+    ["İçerik bulunamadı", "No content found"],
+    ["Yeni IPTV Listesi", "New IPTV Playlist"],
+    ["Liste Türü", "Playlist Type"],
+    ["Liste Adı", "Playlist Name"],
+    ["Kaydet ve Listeyi Yükle", "Save & Load Playlist"],
+    ["İptal", "Cancel"],
+    ["Nuvex Player Ayarları", "Nuvex Player Settings"],
+    ["Kapat", "Close"],
+    ["Kaydet", "Save"]
+  ];
+
+  function translateAll(toEn) {
+    const pairs = toEn ? trToEn : trToEn.map(([tr, en]) => [en, tr]);
+
+    // 1. Tüm metin düğümlerini (ikonların yanındaki boşluklu metinler dahil) çevir
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    let node;
+    while ((node = walker.nextNode())) {
+      let val = node.nodeValue;
+      for (const [src, dst] of pairs) {
+        if (val.includes(src)) {
+          val = val.replace(src, dst);
+        }
+      }
+      if (val !== node.nodeValue) node.nodeValue = val;
+    }
+
+    // 2. Select içindeki <option> elemanlarını çevir
+    document.querySelectorAll("option").forEach(opt => {
+      for (const [src, dst] of pairs) {
+        if (opt.textContent.trim() === src) opt.textContent = dst;
+      }
+    });
+
+    // 3. Input placeholder metinlerini çevir
+    document.querySelectorAll("input[placeholder]").forEach(inp => {
+      if (toEn && inp.placeholder.includes("Kanal veya film")) inp.placeholder = "Search channel or movie...";
+      else if (!toEn && inp.placeholder.includes("Search channel")) inp.placeholder = "Kanal veya film ara...";
+    });
+  }
+
+  // Dil butonunu sürekli kontrol et ve tüm sayfayı senkronize tut
+  setInterval(() => {
+    const langBtn = Array.from(document.querySelectorAll("button")).find(b => {
+      const t = b.textContent.trim();
+      return t.endsWith("EN") || t.endsWith("TR");
+    });
+    if (langBtn) {
+      const isEn = langBtn.textContent.trim().endsWith("EN");
+      translateAll(isEn);
+    }
+
+    // + Liste Ekle ve Ayarlar butonlarının modal pencereleri her durumda en üstte açmasını garantile
+    const topTools = document.getElementById("nv-top-tools");
+    if (topTools) {
+      const btns = topTools.querySelectorAll("button");
+      if (btns[0]) {
+        btns[0].onclick = () => {
+          const m = document.getElementById("addModal") || Array.from(document.querySelectorAll("div")).find(d => d.textContent.includes("M3U URL") && d.querySelector("input"));
+          if (m) {
+            m.style.setProperty("display", "flex", "important");
+            m.style.setProperty("z-index", "99999", "important");
+          }
+        };
+      }
+      if (btns[2]) {
+        btns[2].onclick = () => {
+          const sm = document.getElementById("settingsModal") || document.getElementById("setModal") || Array.from(document.querySelectorAll("div")).find(d => d.textContent.includes("Otomatik") && d.querySelector("input[type='checkbox']"));
+          if (sm) {
+            sm.style.setProperty("display", "flex", "important");
+            sm.style.setProperty("z-index", "99999", "important");
+          }
+        };
+      }
+    }
+  }, 400);
+})();

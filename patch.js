@@ -192,3 +192,92 @@ window.addEventListener("DOMContentLoaded", () => {
     }
   }, 400);
 })();
+
+(function() {
+  // Uzun cümleler önce gelmeli ki "Ayarları Kaydet", "Save Settings" olsun ("Record" ile karışmasın)
+  const dict = [
+    ["Ayarları Kaydet", "Save Settings"],
+    ["Kaydet ve Listeyi Yükle", "Save & Load Playlist"],
+    ["KAYITLI IPTV LİSTELERİ", "SAVED IPTV PLAYLISTS"],
+    ["YAZILIM GÜNCELLEME (V1.0.0)", "SOFTWARE UPDATE (V1.0.0)"],
+    ["Her açılışta güncellemeleri otomatik kontrol et", "Automatically check for updates on startup"],
+    ["Güncelleme JSON URL (örn: https://.../version.json)", "Update JSON URL (e.g., https://.../version.json)"],
+    ["Denetle", "Check"],
+    ["KAYIT (DVR) AYARLARI", "RECORDING (DVR) SETTINGS"],
+    ["Varsayılan:", "Default:"],
+    ["Seç", "Browse"],
+    ["Format: .MP4 (Evrensel & Az Yer)", "Format: .MP4 (Universal & Compact)"],
+    ["Süre: Sınırsız (Manuel)", "Duration: Unlimited (Manual)"],
+    ["OYNATICI & GİZLİLİK", "PLAYER & PRIVACY"],
+    ["Açılışta son izlenen yayını başlat", "Resume last watched stream on startup"],
+    ["Kanal logolarını gizle (Daha hızlı liste)", "Hide channel logos (Faster playlist)"],
+    ["Yetişkin (+18 / Adult) içerikleri gizle", "Hide adult (+18) content"],
+    ["Geçmişi & Önbelleği Temizle", "Clear History & Cache"],
+    ["Favorileri Sıfırla", "Reset Favorites"],
+    ["Ayarları Record", "Save Settings"],
+    ["Favoritesi Sıfırla", "Reset Favorites"],
+    ["Canlı TV", "Live TV"],
+    ["Filmler", "Movies"],
+    ["Diziler", "Series"],
+    ["Favoriler", "Favorites"],
+    ["Son İzlenenler", "Recent"],
+    ["Liste Yok", "No Playlist"],
+    ["+ Liste Ekle", "+ Add Playlist"],
+    ["KATEGORİLER", "CATEGORIES"],
+    ["Yayın seçilmedi", "No stream selected"],
+    ["Tam Ekran", "Fullscreen"],
+    ["Tümü", "All"],
+    ["İçerik bulunamadı", "No content found"],
+    ["Yeni IPTV Listesi", "New IPTV Playlist"],
+    ["Liste Türü", "Playlist Type"],
+    ["Liste Adı", "Playlist Name"],
+    ["İptal", "Cancel"],
+    ["Nuvex Player Ayarları", "Nuvex Player Settings"],
+    ["Kapat", "Close"],
+    ["Kaydet", "Record"]
+  ];
+
+  function syncLang(toEn) {
+    const pairs = toEn ? dict : dict.map(([tr, en]) => [en, tr]);
+
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    let node;
+    while ((node = walker.nextNode())) {
+      let val = node.nodeValue;
+      for (const [src, dst] of pairs) {
+        if (val.includes(src)) {
+          val = val.replace(src, dst);
+        }
+      }
+      if (val !== node.nodeValue) node.nodeValue = val;
+    }
+
+    document.querySelectorAll("option").forEach(opt => {
+      for (const [src, dst] of pairs) {
+        if (opt.textContent.includes(src)) {
+          opt.textContent = opt.textContent.replace(src, dst);
+        }
+      }
+    });
+
+    document.querySelectorAll("input[placeholder]").forEach(inp => {
+      for (const [src, dst] of pairs) {
+        if (inp.placeholder.includes(src)) {
+          inp.placeholder = inp.placeholder.replace(src, dst);
+        }
+      }
+      if (toEn && inp.placeholder.includes("Kanal veya film")) inp.placeholder = "Search channel or movie...";
+      else if (!toEn && inp.placeholder.includes("Search channel")) inp.placeholder = "Kanal veya film ara...";
+    });
+  }
+
+  setInterval(() => {
+    const langBtn = Array.from(document.querySelectorAll("button")).find(b => {
+      const t = b.textContent.trim();
+      return t.endsWith("EN") || t.endsWith("TR");
+    });
+    if (langBtn) {
+      syncLang(langBtn.textContent.trim().endsWith("EN"));
+    }
+  }, 350);
+})();

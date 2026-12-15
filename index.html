@@ -59,6 +59,18 @@
     max-width: 100% !important;
   }
 </style>
+<style id="nuvex-responsive-fix">
+  @media (max-width: 900px) {
+    main, .main-container, .app-container, [class*="grid"], [class*="layout"] {
+      display: flex !important;
+      flex-direction: column !important;
+      height: auto !important;
+    }
+    video {
+      min-height: 240px !important;
+    }
+  }
+</style>
 </head>
 <body>
 <div class="modal" id="updateModal">
@@ -447,5 +459,6 @@ async function startUpdateInstall() { if (!pendingUpdateUrl) return; document.ge
 <script src="/patch.js"></script>
 </body>
 </html>
+
 
 

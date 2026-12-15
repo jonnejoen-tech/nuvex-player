@@ -329,3 +329,50 @@ window.addEventListener("DOMContentLoaded", () => {
     });
   }, 400);
 })();
+
+(function() {
+  const modalPairs = [
+    ["+ New IPTV Playlist / Hesabı Ekle", "+ Add New IPTV Playlist / Account"],
+    ["+ Yeni IPTV Listesi / Hesabı Ekle", "+ Add New IPTV Playlist / Account"],
+    ["Playlist Name (örn: Ev IPTV)", "Playlist Name (e.g., Home IPTV)"],
+    ["Liste Adı (örn: Ev IPTV)", "Playlist Name (e.g., Home IPTV)"],
+    ["Sunucu URL (örn: http://sunucu.com:8080)", "Server URL (e.g., http://server.com:8080)"],
+    ["M3U / M3U8 URL (örn: http://.../liste.m3u)", "M3U / M3U8 URL (e.g., http://.../list.m3u)"],
+    ["Kullanıcı Adı", "Username"],
+    ["Şifre", "Password"],
+    ["M3U / M3U8 Bağlantısı (URL)", "M3U / M3U8 Link (URL)"],
+    ["Yerel M3U Dosyası Seç (.m3u / .m3u8)", "Select Local M3U File (.m3u / .m3u8)"]
+  ];
+
+  setInterval(() => {
+    const langBtn = Array.from(document.querySelectorAll("button")).find(b => {
+      const t = b.textContent.trim();
+      return t.endsWith("EN") || t.endsWith("TR");
+    });
+    if (!langBtn) return;
+    const toEn = langBtn.textContent.trim().endsWith("EN");
+    const pairs = toEn ? modalPairs : modalPairs.map(([tr, en]) => [en, tr]);
+
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    let node;
+    while ((node = walker.nextNode())) {
+      let val = node.nodeValue;
+      for (const [src, dst] of pairs) {
+        if (val.includes(src)) val = val.replace(src, dst);
+      }
+      if (val !== node.nodeValue) node.nodeValue = val;
+    }
+
+    document.querySelectorAll("option").forEach(opt => {
+      for (const [src, dst] of pairs) {
+        if (opt.textContent.includes(src)) opt.textContent = opt.textContent.replace(src, dst);
+      }
+    });
+
+    document.querySelectorAll("input[placeholder]").forEach(inp => {
+      for (const [src, dst] of pairs) {
+        if (inp.placeholder.includes(src)) inp.placeholder = inp.placeholder.replace(src, dst);
+      }
+    });
+  }, 350);
+})();

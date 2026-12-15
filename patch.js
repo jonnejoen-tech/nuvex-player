@@ -18,42 +18,27 @@
     }
   }
 
-  // 3. Ana 3 sütunlu yapıyı tespit edip sağ tarafı tamamen video oynatıcıya ver
-  const catLabel = Array.from(document.querySelectorAll('*')).find(el => el.textContent.trim() === 'KATEGORİLER');
-  if (catLabel) {
-    // KATEGORİLER yazısından yukarı çıkarak 3 sütunu yan yana tutan ana kapsayıcıyı bul
-    let col1 = catLabel.parentElement;
-    while (col1 && col1.parentElement && col1.parentElement.children.length < 3) {
-      col1 = col1.parentElement;
-    }
-    const mainWrapper = col1 ? col1.parentElement : null;
-    if (mainWrapper && mainWrapper.children.length >= 3) {
-      mainWrapper.style.width = '100%';
-      mainWrapper.style.maxWidth = '100%';
-      mainWrapper.style.display = 'flex';
-      mainWrapper.style.gap = '12px';
-      mainWrapper.style.paddingRight = '16px';
-      mainWrapper.style.boxSizing = 'border-box';
-
-      // 1. Sütun (Kategoriler) ve 2. Sütun (Kanallar) sabit genişlikte kalsın
-      mainWrapper.children[0].style.width = '220px';
-      mainWrapper.children[0].style.flexShrink = '0';
-      mainWrapper.children[1].style.width = '300px';
-      mainWrapper.children[1].style.flexShrink = '0';
-
-      // 3. Sütun (Video Oynatıcı) kalan tüm sağ alanı doldursun
-      const playerCol = mainWrapper.children[2];
-      playerCol.style.flex = '1';
-      playerCol.style.width = 'auto';
-      playerCol.style.maxWidth = 'none';
-    }
-  }
-
-  // Video elementinin kendi genişliğini de %100 yap
+  // 3. Sayfadaki tüm kapsayıcıları tam genişliğe aç ve 3. sütunu (oynatıcıyı) sağa kadar uzat
   const videoEl = document.querySelector('video');
   if (videoEl) {
+    let el = videoEl.parentElement;
+    while (el && el !== document.body) {
+      el.style.maxWidth = 'none';
+      if (getComputedStyle(el).display.includes('grid')) {
+        el.style.gridTemplateColumns = '220px 300px 1fr';
+        el.style.width = '100%';
+      } else if (getComputedStyle(el).display.includes('flex') && el.children.length >= 3) {
+        el.style.width = '100%';
+        const lastChild = el.children[el.children.length - 1];
+        lastChild.style.flex = '1 1 auto';
+        lastChild.style.width = '100%';
+        lastChild.style.maxWidth = 'none';
+      } else if (el.parentElement === document.body || el.id === 'app' || el.id === 'root') {
+        el.style.width = '100%';
+      }
+      el = el.parentElement;
+    }
     videoEl.style.width = '100%';
-    if (videoEl.parentElement) videoEl.parentElement.style.width = '100%';
   }
 
   // 4. Web sürümünde gereksiz olan "Yeni Sürüm Mevcut!" penceresini gizle

@@ -1,7 +1,7 @@
 {
-  "version": "1.0.2",
-  "download_url": "https://github.com",
-  "android_url": "https://github.com",
+  "version": "1.0.3",
+  "download_url": "https://github.com{Surum}_Portable.exe",
+  "android_url": "https://github.com{Surum}_Android_Signed.apk",
   "web_url": "https://github.io",
-  "notes": "v1.0.2: Coklu Dil (TR/EN), Canli EPG Yayin Akisi ve Altyazi Kontrolleri eklendi."
+  "notes": "Yeni ozellikler eklendi"
 }

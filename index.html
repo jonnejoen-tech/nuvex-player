@@ -5,20 +5,31 @@
 <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
 <style>
   * { box-sizing:border-box; font-family:'Segoe UI',sans-serif; user-select:none; }
-  body { margin:0; background:#070b14; color:#f8fafc; height:100vh; display:flex; flex-direction:column; overflow:hidden; }
-  .topbar { background:#0d1322; border-bottom:1px solid #1e293b; padding:10px 20px; display:flex; justify-content:space-between; align-items:center; }
+  body { margin:0; background:radial-gradient(circle at 20% 20%, #1e1b4b 0%, #090d1a 45%, #03050a 100%); color:#f8fafc; height:100vh; display:flex; flex-direction:column; overflow:hidden; position:relative; }
+  .bg-3d { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; perspective:900px; }
+  .orb1 { position:absolute; width:460px; height:460px; border-radius:50%; background:radial-gradient(circle, rgba(56,189,248,0.22), transparent 70%); top:-120px; left:-80px; filter:blur(20px); animation:float3d 9s ease-in-out infinite alternate; }
+  .orb2 { position:absolute; width:520px; height:520px; border-radius:50%; background:radial-gradient(circle, rgba(99,102,241,0.24), transparent 70%); bottom:-150px; right:-100px; filter:blur(24px); animation:float3d 11s ease-in-out infinite alternate-reverse; }
+  .grid-floor { position:absolute; bottom:-30%; left:-20%; right:-20%; height:70%; background-image:linear-gradient(rgba(56,189,248,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(56,189,248,0.12) 1px, transparent 1px); background-size:48px 48px; transform:rotateX(68deg); mask-image:linear-gradient(to top, rgba(0,0,0,0.8), transparent); -webkit-mask-image:linear-gradient(to top, rgba(0,0,0,0.8), transparent); }
+  @keyframes float3d { 0%{transform:translate3d(0,0,0) scale(1);} 100%{transform:translate3d(40px,30px,40px) scale(1.12);} }
+  .topbar, .layout { position:relative; z-index:1; }
+  .topbar { background:rgba(13,19,34,0.72); backdrop-filter:blur(16px); border-bottom:1px solid rgba(56,189,248,0.2); box-shadow:0 8px 30px rgba(0,0,0,0.45); padding:10px 20px; display:flex; justify-content:space-between; align-items:center; }
+  .panel { background:linear-gradient(145deg, rgba(15,23,42,0.78), rgba(9,13,26,0.88)); backdrop-filter:blur(14px); border:1px solid rgba(255,255,255,0.08); border-top:1px solid rgba(56,189,248,0.28); border-radius:16px; box-shadow:0 18px 40px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.08); padding:12px; display:flex; flex-direction:column; overflow:hidden; }
+  .item { background:rgba(7,11,20,0.72); border:1px solid rgba(30,41,59,0.9); box-shadow:0 4px 10px rgba(0,0,0,0.3); padding:9px 11px; border-radius:10px; font-size:12.5px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:8px; transition:transform 0.15s, border-color 0.15s; }
+  .item:hover { border-color:#38bdf8; transform:translateY(-1px); }
+  .item.active { border-color:#10b981; background:linear-gradient(135deg, rgba(16,185,129,0.18), rgba(6,78,59,0.25)); box-shadow:0 0 15px rgba(16,185,129,0.25); color:#34d399; font-weight:600; }
+
   .brand { font-size:19px; font-weight:800; letter-spacing:0.5px; color:#38bdf8; display:flex; align-items:center; gap:8px; }
   .brand span { background:linear-gradient(135deg,#0284c7,#6366f1); color:#fff; font-size:10px; padding:3px 8px; border-radius:6px; }
   .nav-tabs { display:flex; gap:6px; background:#050811; padding:4px; border-radius:10px; border:1px solid #1e293b; }
   .nav-btn { padding:6px 14px; border-radius:7px; font-size:12.5px; font-weight:600; cursor:pointer; color:#94a3b8; }
   .nav-btn.active { background:#0284c7; color:#fff; }
   .layout { display:grid; grid-template-columns: 240px 330px 1fr; gap:12px; padding:12px; flex:1; overflow:hidden; }
-  .panel { background:#0f172a; border:1px solid #1e293b; border-radius:14px; padding:12px; display:flex; flex-direction:column; overflow:hidden; }
+
   .p-title { font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:8px; }
   .scroll { flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:5px; padding-right:3px; }
-  .item { background:#070b14; border:1px solid #1e293b; padding:9px 11px; border-radius:9px; font-size:12.5px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:8px; }
-  .item:hover { border-color:#38bdf8; }
-  .item.active { border-color:#10b981; background:rgba(16,185,129,0.12); color:#34d399; font-weight:600; }
+
+
+
   .ch-left { display:flex; align-items:center; gap:8px; overflow:hidden; }
   .ch-logo { width:26px; height:26px; border-radius:6px; object-fit:contain; background:#1e293b; flex-shrink:0; }
   .ch-name { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -32,8 +43,75 @@
   .modal { display:none; position:fixed; inset:0; background:rgba(3,7,18,0.88); z-index:99; align-items:center; justify-content:center; }
   .modal-card { background:#0f172a; border:1px solid #334155; border-radius:16px; padding:20px; width:440px; }
 </style>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="manifest" href="manifest.json"></head>
+</head>
 <body>
+<div class="modal" id="updateModal">
+  <div class="modal-card" style="width:430px; text-align:center;">
+    <div style="font-size:38px;margin-bottom:8px;">🚀</div>
+    <strong style="color:#38bdf8;font-size:17px;">Yeni Sürüm Mevcut!</strong>
+    <div id="updVerText" style="color:#34d399;font-weight:700;font-size:13px;margin:6px 0;"></div>
+    <div id="updNotesText" style="background:#050811;border:1px solid #1e293b;border-radius:8px;padding:10px;font-size:12.5px;color:#cbd5e1;margin-bottom:14px;text-align:left;"></div>
+    <div id="updProgress" style="display:none;color:#38bdf8;font-size:12.5px;font-weight:600;margin-bottom:10px;">⏳ Güncelleme indiriliyor, program otomatik yeniden başlatılacak...</div>
+    <div style="display:flex;gap:8px;" id="updBtns">
+      <button class="sec" style="flex:1;" onclick="document.getElementById('updateModal').style.display='none'">Daha Sonra</button>
+      <button class="green" style="flex:1;" onclick="startUpdateInstall()">Şimdi Güncelle</button>
+    </div>
+  </div>
+</div>
+<div class="bg-3d"><div class="orb1"></div><div class="orb2"></div><div class="grid-floor"></div></div>
+<div class="modal" id="settingsModal">
+  <div class="modal-card" style="width:480px; max-height:85vh; overflow-y:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <strong style="color:#38bdf8;font-size:16px;">⚙️ Nuvex Player Ayarları</strong>
+      <button class="sec" onclick="closeSettings()">✕</button>
+    </div>
+    <div class="p-title">Kayıtlı IPTV Listeleri</div>
+    <div id="settingsProfList" style="display:flex;flex-direction:column;gap:5px;margin-bottom:14px;"></div>
+
+    <div class="p-title">Yazılım Güncelleme (v1.0.0)</div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:8px;cursor:pointer;">
+      <input type="checkbox" id="stAutoUpdate" style="width:auto;margin:0;"> Her açılışta güncellemeleri otomatik kontrol et
+    </label>
+    <div style="display:flex;gap:6px;margin-bottom:12px;">
+      <input type="text" id="stUpdateUrl" placeholder="Güncelleme JSON URL (örn: https://.../version.json)" style="margin:0;">
+      <button class="sec" onclick="manualCheckUpdate()">🔍 Denetle</button>
+    </div>
+    <div class="p-title">Kayıt (DVR) Ayarları</div>
+    <div style="display:flex;gap:6px;margin-bottom:8px;">
+      <input type="text" id="stRecFolder" placeholder="Varsayılan: D:\nuvex-player\kayitlar" readonly style="margin:0;">
+      <button class="sec" onclick="pickRecFolder()">📂 Seç</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+      <select id="stRecFormat" style="margin:0;">
+        <option value="mp4">Format: .MP4 (Evrensel & Az Yer)</option>
+        <option value="webm">Format: .WEBM (Maksimum Sıkıştırma)</option>
+        <option value="mp3">Format: .MP3 (Sadece Ses)</option>
+      </select>
+      <select id="stRecLimit" style="margin:0;">
+        <option value="0">Süre: Sınırsız (Manuel)</option>
+        <option value="30">Süre: 30 Dakika</option>
+        <option value="60">Süre: 60 Dakika</option>
+        <option value="120">Süre: 120 Dakika</option>
+      </select>
+    </div>
+    <div class="p-title">Oynatıcı & Gizlilik</div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:8px;cursor:pointer;">
+      <input type="checkbox" id="stAutoPlay" style="width:auto;margin:0;"> Açılışta son izlenen yayını başlat
+    </label>
+    <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:8px;cursor:pointer;">
+      <input type="checkbox" id="stHideLogos" style="width:auto;margin:0;"> Kanal logolarını gizle (Daha hızlı liste)
+    </label>
+    <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:12px;cursor:pointer;">
+      <input type="checkbox" id="stHideAdult" style="width:auto;margin:0;"> Yetişkin (+18 / Adult) içerikleri gizle
+    </label>
+
+    <div style="display:flex;gap:8px;margin-bottom:12px;">
+      <button class="sec" style="flex:1;" onclick="resetData(false)">🧹 Geçmişi & Önbelleği Temizle</button>
+      <button class="sec" style="flex:1;color:#f87171;" onclick="resetData(true)">🗑 Favorileri Sıfırla</button>
+    </div>
+    <button class="green" style="width:100%;padding:9px;" onclick="saveSettingsForm()">Ayarları Kaydet</button>
+  </div>
+</div>
 <div class="modal" id="seriesModal">
   <div class="modal-card" style="width:520px; max-height:80vh; display:flex; flex-direction:column;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -68,17 +146,18 @@
 </div>
 
 <div class="topbar">
-  <div class="brand">NUVEX PLAYER <span>MEDIA CENTER</span></div>
+  
   <div class="nav-tabs">
     <div class="nav-btn active" id="secLive" onclick="setSection('live')">📺 Canlı TV</div>
     <div class="nav-btn" id="secVod" onclick="setSection('vod')">🎬 Filmler</div><div class="nav-btn" id="secSer" onclick="setSection('series')">🎞️ Diziler</div>
     <div class="nav-btn" id="secFav" onclick="setSection('fav')">★ Favoriler</div>
-    <div class="nav-btn" id="secRec" onclick="setSection('recent')">🕒 Son İzlenenler</div>
+        <div class="nav-btn" id="secRec" onclick="setSection('recent')">🕒 Son İzlenenler</div>
+    
   </div>
   <div style="display:flex;gap:8px;align-items:center;">
     <select id="profSelect" style="width:190px;margin:0;font-weight:600;" onchange="selectProfile(this.value)"></select>
     <button class="green" onclick="openModal()">+ Liste Ekle</button>
-    <button class="sec" onclick="refreshCurrent()" title="Listeyi Yenile">🔄</button>
+    <button class="sec" onclick="refreshCurrent()" title="Listeyi Yenile">🔄</button><button class="sec" onclick="openSettings()" title="Ayarlar">⚙️</button>
   </div>
 </div>
 
@@ -94,19 +173,32 @@
   <div class="panel" style="padding:10px;">
     <div class="video-box"><video id="player" controls autoplay playsinline></video></div>
     <div class="player-bar">
-      <div><div id="nowPlaying" style="font-weight:700;font-size:13.5px;color:#38bdf8;">Yayın seçilmedi</div><div id="epgLine" style="font-size:11.5px;color:#34d399;margin-top:2px;"></div></div>
-      <div style="display:flex;gap:6px;">
-        <button class="sec" onclick="togglePiP()">🗔 Mini Ekran</button>
-        <button class="sec" onclick="document.getElementById('player').requestFullscreen()">⛶ Tam Ekran</button>
+      <div style="overflow:hidden;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span id="nowPlaying" style="font-weight:700;font-size:13.5px;color:#38bdf8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Yayın seçilmedi</span>
+          <span id="resBadge" style="display:none;font-size:10.5px;background:rgba(16,185,129,0.2);color:#34d399;padding:2px 7px;border-radius:5px;font-weight:700;">HD</span>
+        </div>
+        <div id="epgLine" style="font-size:11.5px;color:#94a3b8;margin-top:2px;"></div>
+      </div>
+      <div style="display:flex;gap:6px;flex-shrink:0;">
+        <button class="sec" onclick="zapChannel(-1)" title="Önceki Kanal (Yukarı Ok)">⏮</button>
+        <button class="sec" onclick="zapChannel(1)" title="Sonraki Kanal (Aşağı Ok)">⏭</button>
+        <button class="sec" onclick="reloadStream()" title="Yayını Yenile">↻</button>
+        <button id="recBtn" style="background:#dc2626;" onclick="toggleRec()">● Kaydet</button>
+        <button class="sec" onclick="pywebview.api.open_rec_folder()" title="Kayıt Klasörünü Aç">📂</button>
+        <button class="sec" onclick="togglePiP()">🗔 Mini</button>
+        <button class="sec" onclick="toggleFullWindow()">⛶ Tam Ekran</button>
       </div>
     </div>
   </div>
 </div>
 <script>
-let db = { active: "", profiles: [], favorites: [], recent: [] };
-let allItems = [], curSection = "live", curCat = "ALL", curUrl = "", hls = null;
+let db = { active: "", profiles: [], favorites: [], recent: [], settings: {} };
+let allItems = [], archiveItems = [], curSection = "live", curCat = "ALL", curUrl = "", hls = null;
+let isFs = false, isRecording = false, pendingUpdateUrl = "";
 const video = document.getElementById('player');
 
+function getSt() { return db.settings || { autoPlay: false, hideLogos: false, hideAdult: true, autoUpdate: true }; }
 function openModal() { document.getElementById('addModal').style.display = 'flex'; }
 function closeModal() { document.getElementById('addModal').style.display = 'none'; }
 function toggleFormFields() {
@@ -127,21 +219,22 @@ async function submitProfile() {
 window.addEventListener('pywebviewready', async () => {
   db = await pywebview.api.get_db();
   syncProfiles();
-  if (db.active) await loadProfile(db.active, false);
-  else openModal();
+  if (db.active) {
+    await loadProfile(db.active, false);
+    if (getSt().autoPlay && db.recent && db.recent.length) playStream(db.recent[0]);
+  } else openModal();
+  if (getSt().autoUpdate !== false) setTimeout(() => runUpdateCheck(false), 1500);
 });
-
 function syncProfiles() {
-  const sel = document.getElementById('profSelect');
-  sel.innerHTML = db.profiles.length ? db.profiles.map(p => `<option value="${p.id}">${p.title}</option>`).join('') : '<option value="">Liste Yok (+ Liste Ekle)</option>';
+  const sel = document.getElementById('profSel');
+  sel.innerHTML = db.profiles.length ? db.profiles.map(p => `<option value="${p.id}">${p.title}</option>`).join('') : '<option value="">Liste Yok</option>';
   if (db.active) sel.value = db.active;
 }
-
 async function selectProfile(pid) { if (pid) { db.active = pid; await loadProfile(pid, false); } }
 async function refreshCurrent() { if (db.active) await loadProfile(db.active, true); }
 
 async function loadProfile(pid, force) {
-  document.getElementById('itemList').innerHTML = "<div style='color:#38bdf8;font-size:12.5px;padding:10px;'>Yayın listesi yükleniyor...</div>";
+  document.getElementById('itemList').innerHTML = "<div style='color:#38bdf8;font-size:12.5px;padding:10px;'>Yükleniyor...</div>";
   allItems = await pywebview.api.load_profile_content(pid, force);
   curCat = "ALL"; renderCats(); renderItems();
 }
@@ -150,8 +243,16 @@ function setSection(sec) {
   curSection = sec;
   ['Live','Vod','Ser','Fav','Rec'].forEach(k => document.getElementById('sec' + k).classList.remove('active'));
   const map = { live: 'secLive', vod: 'secVod', series: 'secSer', fav: 'secFav', recent: 'secRec' };
-  document.getElementById(map[sec]).classList.add('active');
+  if (map[sec]) document.getElementById(map[sec]).classList.add('active');
   curCat = "ALL"; renderCats(); renderItems();
+}
+
+async function openWatchCenter() {
+  curSection = 'archive';
+  ['Live','Vod','Ser','Fav','Rec'].forEach(k => document.getElementById('sec' + k).classList.remove('active'));
+  document.getElementById('itemList').innerHTML = "<div style='color:#38bdf8;font-size:12.5px;padding:10px;'>Arşiv yükleniyor...</div>";
+  if (!archiveItems.length) archiveItems = await pywebview.api.get_public_domain_movies();
+  curCat = 'ALL'; renderCats(); renderItems();
 }
 
 function getBaseList() {
@@ -161,42 +262,57 @@ function getBaseList() {
 }
 
 function renderCats() {
-  const base = getBaseList();
-  const groups = ['ALL', ...new Set(base.map(x => x.group || 'Genel'))];
-  document.getElementById('catList').innerHTML = groups.map(g => `
-    <div class="item ${curCat === g ? 'active' : ''}" onclick="curCat='${g.replace(/'/g,"\\'")}';renderCats();renderItems();">
-      <span>${g === 'ALL' ? 'Tümü (' + base.length + ')' : g}</span>
-    </div>`).join('');
+  const base = getBaseList(), st = getSt(), isAdult = g => /adult|xxx|\+18|erotic|porn/i.test(g || "");
+  const groups = ['ALL', ...new Set(base.filter(x => !st.hideAdult || !isAdult(x.group)).map(x => x.group || 'Genel'))];
+  document.getElementById('catList').innerHTML = groups.map(g => `<div class="item ${curCat === g ? 'active' : ''}" onclick="curCat='${g.replace(/'/g,"\\'")}';renderCats();renderItems();"><span>${g === 'ALL' ? 'Tümü (' + base.length + ')' : g}</span></div>`).join('');
 }
 
 function renderItems() {
-  const q = (document.getElementById('searchBox').value || '').toLowerCase();
-  const favSet = new Set((db.favorites || []).map(x => x.url));
-  const filtered = getBaseList().filter(x => (curCat === 'ALL' || (x.group || 'Genel') === curCat) && x.name.toLowerCase().includes(q));
-  const box = document.getElementById('itemList');
-  if (!filtered.length) { box.innerHTML = "<div style='color:#64748b;font-size:12px;padding:10px;'>İçerik bulunamadı. Sağ üstten liste ekleyebilirsiniz.</div>"; return; }
-  box.innerHTML = filtered.slice(0, 300).map((it, idx) => `
-    <div class="item ${curUrl === it.url ? 'active' : ''}" onclick='playStream(${JSON.stringify(it).replace(/'/g, "&#39;")})'>
-      <div class="ch-left">
-        ${it.logo ? `<img class="ch-logo" src="${it.logo}" onerror="this.style.display='none'">` : ''}
-        <span class="ch-name">${it.name}</span>
-      </div>
-      <span style="color:#f59e0b;font-size:15px;" onclick='event.stopPropagation();toggleFavItem(${JSON.stringify(it).replace(/'/g, "&#39;")})'>${favSet.has(it.url) ? '★' : '☆'}</span>
-    </div>`).join('');
+  const q = (document.getElementById('searchBox').value || '').toLowerCase(), st = getSt(), favSet = new Set((db.favorites || []).map(x => x.url));
+  const filtered = getBaseList().filter(x => (!st.hideAdult || !/adult|xxx|\+18|erotic|porn/i.test(x.group || '')) && (curCat === 'ALL' || (x.group || 'Genel') === curCat) && x.name.toLowerCase().includes(q));
+  lastRendered = filtered.slice(0, 300); const box = document.getElementById('itemList');
+  if (!filtered.length) { box.innerHTML = "<div style='color:#64748b;font-size:12px;padding:10px;'>İçerik bulunamadı.</div>"; return; }
+  box.innerHTML = filtered.slice(0, 300).map(it => {
+    const j = JSON.stringify(it).replace(/'/g, "&#39;");
+    return `<div class="item ${curUrl === it.url ? 'active' : ''}" onclick='playStream(${j})'><div class="ch-left">${(!st.hideLogos && it.logo) ? `<img class="ch-logo" src="${it.logo}" onerror="this.style.display='none'">` : ''}<span class="ch-name">${it.name}</span></div><span style="color:#f59e0b;font-size:15px;" onclick='event.stopPropagation();toggleFavItem(${j})'>${favSet.has(it.url) ? '★' : '☆'}</span></div>`;
+  }).join('');
 }
-
 async function toggleFavItem(it) { db = await pywebview.api.toggle_fav(it); renderItems(); }
 
-async function playStream(it) {
+let lastRendered = [], curItemObj = null;
+
+video.addEventListener('loadedmetadata', () => {
+  const b = document.getElementById('resBadge');
+  if (video.videoWidth && video.videoHeight) {
+    const q = video.videoHeight >= 1080 ? 'FHD 1080p' : (video.videoHeight >= 720 ? 'HD 720p' : video.videoHeight + 'p');
+    b.innerText = q;
+    b.style.display = 'inline-block';
+  }
+});
+
+function zapChannel(step) {
+  if (!lastRendered.length) return;
+  const idx = lastRendered.findIndex(x => x.url === curUrl);
+  const nextIdx = idx === -1 ? 0 : (idx + step + lastRendered.length) % lastRendered.length;
+  playStream(lastRendered[nextIdx]);
+}
+
+function reloadStream() {
+  if (curItemObj) playStream(curItemObj);
+}
+
+document.addEventListener('keydown', e => {
+  if (document.activeElement.tagName === 'INPUT') return;
+  if (e.key === 'ArrowDown') { e.preventDefault(); zapChannel(1); }
+  if (e.key === 'ArrowUp') { e.preventDefault(); zapChannel(-1); }
+});
+async function playStream(it) { curItemObj = it;
   if (it.section === 'series' && it.series_id) {
     document.getElementById('seriesModalTitle').innerText = it.name;
     document.getElementById('episodeList').innerHTML = "<div style='color:#38bdf8;padding:10px;'>Bölümler yükleniyor...</div>";
     document.getElementById('seriesModal').style.display = 'flex';
     const eps = await pywebview.api.get_series_episodes(db.active, it.series_id);
-    document.getElementById('episodeList').innerHTML = eps.length ? eps.map(e => `
-      <div class="item" onclick='document.getElementById("seriesModal").style.display="none";playDirectUrl(${JSON.stringify(e.title)}, ${JSON.stringify(e.url)}, "")'>
-        <span>${e.title}</span><span style="color:#38bdf8;">▶ İzle</span>
-      </div>`).join('') : "<div style='color:#64748b;padding:10px;'>Bölüm bulunamadı.</div>";
+    document.getElementById('episodeList').innerHTML = eps.length ? eps.map(e => `<div class="item" onclick='document.getElementById("seriesModal").style.display="none";playDirectUrl(${JSON.stringify(e.title)}, ${JSON.stringify(e.url)}, "")'><span>${e.title}</span><span style="color:#38bdf8;">▶ İzle</span></div>`).join('') : "<div style='color:#64748b;padding:10px;'>Bölüm bulunamadı.</div>";
     return;
   }
   playDirectUrl(it.name, it.url, it.stream_id || "");
@@ -206,28 +322,70 @@ async function playStream(it) {
 async function playDirectUrl(name, url, streamId) {
   curUrl = url; renderItems();
   document.getElementById('nowPlaying').innerText = name;
-  document.getElementById('epgLine').innerText = "";
+  document.getElementById('epgLine').innerText = ""; document.getElementById('resBadge').style.display = 'none';
   if (hls) { hls.destroy(); hls = null; }
-  if (window.Hls && Hls.isSupported() && url.includes('.m3u8')) {
-    hls = new Hls(); hls.loadSource(url); hls.attachMedia(video);
-    hls.on(Hls.Events.MANIFEST_PARSED, () => video.play());
-  } else {
-    video.src = url; video.play();
-  }
-  if (streamId && db.active) {
-    const epg = await pywebview.api.get_short_epg(db.active, streamId);
-    if (epg) document.getElementById('epgLine').innerText = epg;
-  }
+  if (window.Hls && Hls.isSupported() && url.includes('.m3u8')) { hls = new Hls(); hls.loadSource(url); hls.attachMedia(video); hls.on(Hls.Events.MANIFEST_PARSED, () => video.play()); }
+  else { video.src = url; video.play(); }
+  if (streamId && db.active) { const epg = await pywebview.api.get_short_epg(db.active, streamId); if (epg) document.getElementById('epgLine').innerText = epg; }
 }
 
-async function togglePiP() {
-  try {
-    if (document.pictureInPictureElement) await document.exitPictureInPicture();
-    else if (video.readyState >= 2) await video.requestPictureInPicture();
-  } catch (e) {}
+async function toggleRec() {
+  const btn = document.getElementById('recBtn');
+  if (!isRecording) {
+    if (!curUrl) return;
+    const res = await pywebview.api.start_recording(document.getElementById('nowPlaying').innerText, curUrl);
+    if (res.ok) { isRecording = true; btn.style.background = '#059669'; btn.innerText = '⏹ Kaydı Bitir'; }
+  } else { await pywebview.api.stop_recording(); isRecording = false; btn.style.background = '#dc2626'; btn.innerText = '● Kaydet'; }
 }
+
+async function togglePiP() { try { if (document.pictureInPictureElement) await document.exitPictureInPicture(); else if (video.readyState >= 2) await video.requestPictureInPicture(); } catch (e) {} }
+
+async function toggleFullWindow() {
+  isFs = !isFs;
+  document.querySelector('.topbar').style.display = isFs ? 'none' : 'flex';
+  document.querySelectorAll('.panel')[0].style.display = isFs ? 'none' : 'flex';
+  document.querySelectorAll('.panel')[1].style.display = isFs ? 'none' : 'flex';
+  document.querySelector('.layout').style.gridTemplateColumns = isFs ? '1fr' : '240px 330px 1fr';
+  document.querySelector('.layout').style.padding = isFs ? '0' : '12px';
+  await pywebview.api.toggle_fullscreen();
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && isFs) toggleFullWindow(); });
+
+function openSettings() {
+  const st = getSt();
+  document.getElementById('stAutoUpdate').checked = st.autoUpdate !== false;
+  document.getElementById('stUpdateUrl').value = st.updateUrl || '';
+  document.getElementById('stRecFolder').value = st.recFolder || '';
+  document.getElementById('stRecFormat').value = st.recFormat || 'mp4';
+  document.getElementById('stRecLimit').value = String(st.recLimit || 0);
+  document.getElementById('stAutoPlay').checked = !!st.autoPlay;
+  document.getElementById('stHideLogos').checked = !!st.hideLogos;
+  document.getElementById('stHideAdult').checked = st.hideAdult !== false;
+  document.getElementById('settingsProfList').innerHTML = db.profiles.length ? db.profiles.map(p => `<div class="item"><span>📁 ${p.title} (${p.type})</span><button class="sec" style="color:#f87171;padding:4px 8px;" onclick="removeProf('${p.id}')">Sil</button></div>`).join('') : "<div style='color:#64748b;font-size:12px;'>Kayıtlı liste yok.</div>";
+  document.getElementById('settingsModal').style.display = 'flex';
+}
+function closeSettings() { document.getElementById('settingsModal').style.display = 'none'; }
+async function pickRecFolder() { const f = await pywebview.api.choose_rec_folder(); if (f) document.getElementById('stRecFolder').value = f; }
+async function removeProf(pid) { db = await pywebview.api.delete_profile(pid); syncProfiles(); openSettings(); if (db.active) await loadProfile(db.active, false); else { allItems = []; renderCats(); renderItems(); } }
+
+async function saveSettingsForm() {
+  const st = {
+    autoUpdate: document.getElementById('stAutoUpdate').checked, updateUrl: document.getElementById('stUpdateUrl').value.trim(),
+    recFolder: document.getElementById('stRecFolder').value, recFormat: document.getElementById('stRecFormat').value, recLimit: parseInt(document.getElementById('stRecLimit').value, 10),
+    autoPlay: document.getElementById('stAutoPlay').checked, hideLogos: document.getElementById('stHideLogos').checked, hideAdult: document.getElementById('stHideAdult').checked
+  };
+  db = await pywebview.api.save_settings(st); closeSettings(); renderCats(); renderItems();
+}
+async function resetData(withFavs) { db = await pywebview.api.clear_history_and_cache(withFavs); closeSettings(); if (db.active) await loadProfile(db.active, true); }
+async function runUpdateCheck(isManual) {
+  const res = await pywebview.api.check_app_update();
+  if (res && res.has_update) { pendingUpdateUrl = res.download_url; document.getElementById('updVerText').innerText = `Mevcut: v${res.current} → Yeni: v${res.latest}`; document.getElementById('updNotesText').innerText = res.notes; document.getElementById('updateModal').style.display = 'flex'; }
+  else if (isManual) alert("Uygulamanız güncel (v" + (res.current || "1.0.0") + ").");
+}
+async function manualCheckUpdate() { await saveSettingsForm(); await runUpdateCheck(true); }
+async function startUpdateInstall() { if (!pendingUpdateUrl) return; document.getElementById('updBtns').style.display = 'none'; document.getElementById('updProgress').style.display = 'block'; await pywebview.api.install_app_update(pendingUpdateUrl); }
 </script>
-<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js');}</script><style>
+<style>
   #nuvex-v102-bar { position: fixed; top: 12px; right: 16px; z-index: 99999; display: flex; gap: 8px; align-items: center; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(8px); padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(56, 189, 248, 0.3); font-family: system-ui, sans-serif; color: #f8fafc; font-size: 12px; }
   .nv-btn { background: #0284c7; color: #fff; border: none; border-radius: 999px; padding: 4px 10px; cursor: pointer; font-weight: 600; transition: 0.2s; }
   .nv-btn:hover { background: #0369a1; }

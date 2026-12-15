@@ -59,19 +59,7 @@
     max-width: 100% !important;
   }
 </style>
-<style id="nuvex-responsive-fix">
-  @media (max-width: 900px) {
-    main, .main-container, .app-container, [class*="grid"], [class*="layout"] {
-      display: flex !important;
-      flex-direction: column !important;
-      height: auto !important;
-    }
-    video {
-      min-height: 240px !important;
-    }
-  }
-</style>
-</head>
+<style>html,body,.layout{width:100%!important;max-width:100%!important}.layout{display:grid!important;grid-template-columns:220px 300px 1fr!important}video{width:100%!important}</style></head>
 <body>
 <div class="modal" id="updateModal">
   <div class="modal-card" style="width:430px; text-align:center;">
@@ -456,10 +444,9 @@ async function startUpdateInstall() { if (!pendingUpdateUrl) return; document.ge
   }
   document.addEventListener('DOMContentLoaded', nvApplyLang);
 </script>
-
+<script src="/patch.js"></script>
 </body>
 </html>
-
 
 
 
